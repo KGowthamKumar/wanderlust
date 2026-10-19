@@ -13,8 +13,6 @@ module.exports.signup = async (req, res, next) => {
                 console.log("Login Error:", err);
                 return next(err);
             }
-
-            req.flash("success", "Welcome to Wonderlust!");
             res.redirect("/listings");
         });
 

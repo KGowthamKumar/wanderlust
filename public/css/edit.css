@@ -1,0 +1,20 @@
+.edit-container {
+    max-width: 650px;
+    margin: 40px auto;
+}
+
+.edit-container label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.current-image {
+    width: 250px;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    border-radius: 10px;
+    margin: 10px 0;
+}

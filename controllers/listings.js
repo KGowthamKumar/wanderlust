@@ -39,26 +39,26 @@ module.exports.addListing = async (req, res, next) => {
             req.flash("error", "Please upload an image");
             return res.redirect("/listings/new");
         }
-
+        console.log(req);
         let url = req.file.path;
         let filename = req.file.filename;
 
         const newListing = new Listing(req.body.listing);
-
+        console.log(newListing)
         newListing.image = {
             url,
             filename,
         };
         newListing.owner=req.user._id;
         await newListing.save();
-        req.flash("success", "New listing created successfully");
         res.redirect("/listings/allListings");
     } catch (err) {
         next(err);
     }
+     req.flash("success", "New listing created successfully");
 };
 
-// Render Edit Form
+// Render Edit Form``
 module.exports.editListing = async (req, res) => {
     let { id } = req.params;
     let listing= await Listing.findById(id);

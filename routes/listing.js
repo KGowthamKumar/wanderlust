@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const wrapAsync = require("../utils/wrapasync.js");
-const { isLoggedin, isOwner } = require("../views/middileware.js");
+const { isLoggedin, isOwner } = require("../middileware.js");
 
 const multer = require("multer");
 const { storage } = require("../cloudConfig.js");

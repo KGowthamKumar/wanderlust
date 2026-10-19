@@ -1,0 +1,125 @@
+.listing-card {
+    position: relative;
+    background: white;
+    border: none;
+}
+
+.image-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.listing-image {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.listing-card:hover .listing-image {
+    transform: scale(1.03);
+}
+
+
+/* Heart button */
+
+.like-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+    z-index: 5;
+}
+
+.like-btn i {
+    font-size: 19px;
+}
+
+.like-btn:hover {
+    transform: scale(1.08);
+}
+
+
+/* Listing information */
+
+.listing-info {
+    padding: 10px 2px;
+}
+
+.listing-title {
+    font-size: 17px;
+    font-weight: 600;
+
+    margin-bottom: 4px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.listing-location {
+    color: #6c757d;
+    font-size: 14px;
+
+    margin-bottom: 6px;
+}
+
+.listing-price {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.listing-price span {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+
+/* Remove wishlist button */
+
+.remove-wishlist-form {
+    margin-top: 5px;
+}
+
+.remove-wishlist-btn {
+    border: none;
+    background: transparent;
+
+    color: #dc3545;
+
+    font-size: 14px;
+
+    padding: 4px 2px;
+
+    cursor: pointer;
+}
+
+.remove-wishlist-btn:hover {
+    text-decoration: underline;
+}
+
+
+/* Empty wishlist */
+
+.empty-heart {
+    font-size: 80px;
+    color: #dc3545;
+}

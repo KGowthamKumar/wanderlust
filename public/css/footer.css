@@ -1,0 +1,48 @@
+footer {
+    background: #17202a;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+    margin-top: 50px;
+}
+
+.footer h3 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.footer p {
+    color: #bbb;
+}
+
+.socials {
+    margin: 20px 0;
+}
+
+.socials a {
+    color: white;
+    font-size: 24px;
+    margin: 0 8px;
+}
+
+.socials a:hover {
+    color: #ff385c;
+}
+
+.links {
+    margin: 15px 0;
+}
+
+.links a {
+    color: #bbb;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+.links a:hover {
+    color: #ff385c;
+}
+
+.footer small {
+    color: #888;
+}

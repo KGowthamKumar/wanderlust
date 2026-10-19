@@ -1,0 +1,50 @@
+<% layout("/layouts/boilerplates.ejs") %>
+    <form action="">
+         <div class="mb-3">
+    <label for="title" class="form-label">Title</label>
+    <input type="text" value="<%= listing.title %>" id="title" class="form-control" readonly>
+  </div>
+       <div class="mb-3">
+    <label for="location" class="form-label">Location</label>
+    <input type="text" value="<%= listing.location %>" id="location" class="form-control" readonly>
+  </div>
+   <div class="mb-3">
+    <label for="number" class="form-label">No Of Guests</label>
+    <input type="number" placeholder="enter number of guests" min="1" max="12"  id="number" class="form-control">
+      <div class="mb-3">
+    <label for="days" class="form-label">How Many Days</label>
+    <input type="number" placeholder="how Many Days" id="days" class="form-control">
+  </div>
+<div class="mb-3">
+    <label for="price" class="form-label">Price (Per Day)</label>
+    <input type="text" value="<%= listing.price %>" id="price" class="form-control" readonly>
+</div>
+
+<div class="mb-3">
+    <label for="total" class="form-label">Total Price</label>
+    <input type="text" id="total" class="form-control" readonly>
+</div>
+  </div>
+    </form>
+<script>
+    const num = document.getElementById("number");
+    const day = document.getElementById("days");
+    const priceInput = document.getElementById("price");
+    const totalInput = document.getElementById("total");
+
+    function calculatePrice() {
+        const persons = Number(num.value);
+        const days = Number(day.value);
+        const pricePerDay = Number(priceInput.value);
+
+        if (persons > 0 && days > 0) {
+            const total = persons * days * pricePerDay;
+            totalInput.value = total;
+        } else {
+            totalInput.value = "";
+        }
+    }
+
+    num.addEventListener("input", calculatePrice);
+    day.addEventListener("input", calculatePrice);
+</script>

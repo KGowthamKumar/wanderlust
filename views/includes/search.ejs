@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search Listings</title>
+
+    <link 
+        rel="stylesheet" 
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    >
+</head>
+
+<body>
+
+<nav class="navbar bg-body-tertiary">
+    <div class="container-fluid">
+
+        <form 
+            method="post" 
+            action="/selected/search" 
+            class="d-flex gap-2"
+            role="search"
+        >
+
+            <!-- Search -->
+            <input 
+                class="form-control"
+                type="search"
+                placeholder="Search destination..."
+                name="q"
+            >
+
+            <!-- Country -->
+            <select class="form-select" name="country">
+                <option value="">All Countries</option>
+                <option value="India">India</option>
+                <option value="USA">USA</option>
+                <option value="Japan">Japan</option>
+            </select>
+
+            <!-- Minimum Price -->
+            <input
+                class="form-control"
+                type="number"
+                name="minPrice"
+                placeholder="Min price"
+            >
+
+            <!-- Maximum Price -->
+            <input
+                class="form-control"
+                type="number"
+                name="maxPrice"
+                placeholder="Max price"
+            >
+
+            <!-- Sort -->
+            <select class="form-select" name="sort">
+                <option value="">Sort By</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+            </select>
+
+            <!-- Search button -->
+            <button class="btn btn-outline-success" type="submit">
+                Search
+            </button>
+
+        </form>
+
+    </div>
+</nav>
+
+</body>
+</html>

@@ -1,35 +1,109 @@
 <% layout("/layouts/boilerplates") %>
-<%= success %>
-    <h2 >LISTINGS</h2>
-    <div class="container-sm">
-</div>
-    <form action="/listings/new" method="get">
-        <button>Create New listing</button>
-    </form>
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-<% for(let listing of allListings){ %>
 
-<div class="card listing-card" style="width:18rem;">
+<%- include("./includes/search.ejs") %>
 
-    <a href="/listings/allListings/<%= listing._id %>" class="text-decoration-none text-dark">
+<link rel="stylesheet" href="/css/wishlist.css">
 
-        <img
-            src="<%= listing.image.url %>"
-            class="card-img-top"
-            alt="listing_image"
-            height="200px"
-        >
+<div class="container mt-4">
 
-        <div class="card-body">
-            <p class="card-text">
-                <b><%= listing.title %></b><br>
-                &#8377;<%= listing.price.toLocaleString("en-IN") %>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Explore Listings</h2>
+            <p class="text-muted mb-0">
+                Find your perfect place to stay
             </p>
         </div>
 
-    </a>
+        <a href="/listings/new" class="btn btn-dark">
+            + Create Listing
+        </a>
+
+    </div>
+
+
+    <!-- Success Message -->
+    <% if (success) { %>
+
+        <div class="alert alert-success">
+            <%= success %>
+        </div>
+
+    <% } %>
+
+
+    <!-- Listings -->
+    <div class="row g-3">
+
+        <% for(let listing of allListings){ %>
+
+            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+
+                <div class="listing-card">
+
+                    <!-- Image -->
+                    <div class="image-container">
+
+                        <img
+                            src="<%= listing.image.url %>"
+                            class="listing-image"
+                            alt="<%= listing.title %>"
+                        >
+
+                        <!-- Wishlist -->
+                        <form
+                            action="/listings/<%= listing._id %>/wishlist"
+                            method="POST"
+                        >
+
+                            <button
+                                type="submit"
+                                class="like-btn"
+                            >
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- Details -->
+                    <a
+                        href="/listings/allListings/<%= listing._id %>"
+                        class="text-decoration-none text-dark"
+                    >
+
+                        <div class="listing-info">
+
+                            <h5 class="listing-title">
+                                <%= listing.title %>
+                            </h5>
+
+                            <p class="listing-location">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <%= listing.location %>,
+                                <%= listing.country %>
+                            </p>
+
+                            <p class="listing-price">
+                                <span>
+                                    ₹<%= listing.price.toLocaleString("en-IN") %>
+                                </span>
+                                / night
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        <% } %>
+
+    </div>
 
 </div>
-
-<% } %>
-   

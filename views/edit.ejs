@@ -1,21 +1,53 @@
 <% layout("/layouts/boilerplates.ejs") %>
-<h1>Edit This Listing <%= listing.title  %></h1>
-<form method="post" action="/listings/<%= listing._id %>?_method=PUT" enctype="multipart/form-data">
+<link rel="stylesheet" href="/css/edit.css">
+<div class="edit-container">
 
-    <input type="text" name="listing[title]" value="<%= listing.title %>"><br><br>
+    <h2>Edit Listing</h2>
+    <p class="text-muted"><%= listing.title %></p>
 
-    <textarea name="listing[description]"><%= listing.description %></textarea><br><br>
-     <div>
-        <h1>original image</h1>
-        <img src="<%= originalimage %>" >
-     </div>
-    <input type="file" name="listing[image]" value="<%= listing.image %>"><br><br>
+    <form method="post"
+          action="/listings/<%= listing._id %>?_method=PUT"
+          enctype="multipart/form-data">
 
-    <input type="number" name="listing[price]" value="<%= listing.price %>"><br><br>
+        <label>Title</label>
+        <input class="form-control"
+               type="text"
+               name="listing[title]"
+               value="<%= listing.title %>">
 
-    <input type="text" name="listing[location]" value="<%= listing.location %>"><br><br>
+        <label>Description</label>
+        <textarea class="form-control"
+                  name="listing[description]"><%= listing.description %></textarea>
 
-    <input type="text" name="listing[country]" value="<%= listing.country %>"><br><br>
+        <label>Current Image</label>
+        <img class="current-image" src="<%= originalimage %>">
 
-    <button>edit</button>
-</form>
+        <label>Change Image</label>
+        <input class="form-control"
+               type="file"
+               name="listing[image]">
+
+        <label>Price</label>
+        <input class="form-control"
+               type="number"
+               name="listing[price]"
+               value="<%= listing.price %>">
+
+        <label>Location</label>
+        <input class="form-control"
+               type="text"
+               name="listing[location]"
+               value="<%= listing.location %>">
+
+        <label>Country</label>
+        <input class="form-control"
+               type="text"
+               name="listing[country]"
+               value="<%= listing.country %>">
+
+        <button class="btn btn-danger mt-3">
+            Save Changes
+        </button>
+
+    </form>
+</div>

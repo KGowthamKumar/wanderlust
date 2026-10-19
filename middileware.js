@@ -1,4 +1,4 @@
-const Listing=require("../models/listing.js")
+const Listing=require("./models/listing.js")
 
 module.exports.isLoggedin=(req,res,next)=>{
     if(!req.isAuthenticated()){
@@ -36,7 +36,7 @@ module.exports.isOwner=async(req,res,next)=>{
 //     }
 //     next();
 // }
-const Review = require("../models/review.js");
+const Review = require("./models/review.js");
 
 module.exports.isReviewAuthor = async (req, res, next) => {
     let { reviewid,id } = req.params;

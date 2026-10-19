@@ -7,7 +7,7 @@ const User=require("../models/User.js");
 const wrapasync = require("../utils/wrapasync.js");
 const passport = require("passport");
 const flash=require("connect-flash");
-const { saveRedirectUrl } = require("../views/middileware.js");
+const { saveRedirectUrl } = require("../middileware.js");
 const userController=require("../controllers/users.js");
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));

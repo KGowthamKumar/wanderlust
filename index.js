@@ -14,6 +14,7 @@ const Review = require("./models/review");
 const ExpressError=require("./utils/ExpressError.js");
 const listingsRouter=require("./routes/listing.js");
 const reviewsRouter=require("./routes/reviews.js")
+const bookingRouter=require("./routes/booking.js");
 const session=require("express-session");
 const MongoStore = require('connect-mongo').default;
 const flash=require("connect-flash");
@@ -28,18 +29,10 @@ app.use(express.static(path.join(__dirname,"/public")));
 const passport=require("passport");
 const LocalStrategy=require("passport-local");
 const userRouter=require("./routes/user.js");
+const searchRouter=require("./routes/searchRouter.js")
 const User=require("./models/User.js")
 const dbUrl=process.env.ATLAS_DB;
-main()
-.then(()=>{
-    console.log("connection sucessful");
-})
-.catch(err => console.log(err));
-async function main() {
-    await mongoose.connect(dbUrl);
-        console.log("Connected to MongoDB");
-
-};
+const { isLoggedin } = require("./middileware.js");
 // 'mongodb://127.0.0.1:27017/hotel'
 const store=MongoStore.create({
     mongoUrl:dbUrl,
@@ -78,12 +71,72 @@ app.use((req,res,next)=>{
 app.use("/", userRouter);
 app.get("/",(req,res)=>{
     res.redirect("/listings");
-})
+});
 app.get("/wonderlust",(req,res)=>{
     res.render("user.ejs");
 })
+app.use("/selected",searchRouter);
+app.get("/search", async (req, res) => {
+
+    const listings = await Listing.find({});
+
+    res.render("searches.ejs", { listings });
+
+});
 app.use("/listings",listingsRouter);
-app.use("/listings/:id/reviews",reviewsRouter)
+app.post("/listings/:id/wishlist", isLoggedin, async (req, res) => {
+    const { id } = req.params;
+
+    const user = await User.findById(req.user._id);
+
+    // Prevent duplicates
+    if (!user.wishlist.includes(id)) {
+        user.wishlist.push(id);
+        await user.save();
+    }
+
+    req.flash("success", "Added to Wishlist!");
+
+    res.redirect("/listings/allListings");
+});
+app.get("/wishlist", isLoggedin, async (req, res) => {
+
+    const user = await User.findById(req.user._id)
+                           .populate("wishlist");
+
+    res.render("wishlist.ejs", {
+        listings: user.wishlist
+    }
+   );
+  console.log(user.wishlist);
+});
+app.post("/listings/:id/deletewishlist", isLoggedin, async (req, res) => {
+
+    try {
+        const { id } = req.params;
+
+        // Find the logged-in user
+        const user = await User.findById(req.user._id);
+
+        // Remove the listing ID from the wishlist
+        user.wishlist.pull(id);
+
+        // Save the updated user document
+        await user.save();
+
+        req.flash("success", "Listing removed from wishlist");
+
+        res.redirect("/wishlist");
+
+    } catch (err) {
+        console.log(err);
+        req.flash("error", "Something went wrong");
+        res.redirect("/wishlist");
+    }
+
+});
+app.use("/listings/:id/reviews",reviewsRouter);
+app.use("/bookings",bookingRouter)
 app.use((req, res, next) => {
     next(new ExpressError(404, "Page not found"));
 });
@@ -95,3 +148,4 @@ app.use((err,req,res,next)=>{
 app.listen(7070,()=>{
     console.log("server is listening");
 })
+

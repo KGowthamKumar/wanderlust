@@ -6,13 +6,16 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
       <div class="navbar-nav">
-        <a class="nav-link" href="/listings/allListings">Explore</a>
+        <a class="nav-link" href="/listings/allListings"><b>Explore</b></a>
+      </div>
+       <div class="navbar-nav">
+        <a class="nav-link" href="/wishlist"><b>Wishlist</b></a>
       </div>
       <div class="navbar-nav ms-auto">
         <a class="nav-link" href="/listings/new">AddNewListings</a>
 
          <%  if(!currUser){%> 
-        <a class="nav-link " href="/signup"><b>Sign up</b></a>
+        <a class="nav-link " href="/signup"><b>Sign up</b></a>  //get
         <a class="nav-link" href="/login"><b>login</b></a>
         <% } %>
          <%  if(currUser){%> 
