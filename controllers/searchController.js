@@ -56,3 +56,7 @@ module.exports.searchListings = async (req, res) => {
 
     res.render("searches.ejs", { listings });
 };
+module.exports.clearListing=async(req,res)=>{
+    const  allListings=await Listing.find({})
+    res.render("index.ejs",{allListings});
+}

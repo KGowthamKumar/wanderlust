@@ -1,50 +1,266 @@
+
 <% layout("/layouts/boilerplates.ejs") %>
-    <form action="">
-         <div class="mb-3">
-    <label for="title" class="form-label">Title</label>
-    <input type="text" value="<%= listing.title %>" id="title" class="form-control" readonly>
-  </div>
-       <div class="mb-3">
-    <label for="location" class="form-label">Location</label>
-    <input type="text" value="<%= listing.location %>" id="location" class="form-control" readonly>
-  </div>
-   <div class="mb-3">
-    <label for="number" class="form-label">No Of Guests</label>
-    <input type="number" placeholder="enter number of guests" min="1" max="12"  id="number" class="form-control">
-      <div class="mb-3">
-    <label for="days" class="form-label">How Many Days</label>
-    <input type="number" placeholder="how Many Days" id="days" class="form-control">
-  </div>
-<div class="mb-3">
-    <label for="price" class="form-label">Price (Per Day)</label>
-    <input type="text" value="<%= listing.price %>" id="price" class="form-control" readonly>
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<div class="container mt-4 mb-5">
+
+    <h3 class="mb-4">Booking Details</h3>
+
+    <form action="/bookings/<%= listing._id %>"
+          method="POST"
+          id="bookingForm">
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text"
+                   value="<%= listing.title %>"
+                   class="form-control"
+                   readonly>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input type="text"
+                   value="<%= listing.location %>"
+                   class="form-control"
+                   readonly>
+        </div>
+
+        <div class="mb-3">
+            <label for="number" class="form-label">
+                Number of Guests
+            </label>
+
+            <input type="number"
+                   name="guests"
+                   id="number"
+                   class="form-control"
+                   placeholder="Enter number of guests"
+                   min="1"
+                   max="12"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label for="checkIn" class="form-label">
+                Check-in Date
+            </label>
+
+            <input type="text"
+                   name="checkIn"
+                   id="checkIn"
+                   class="form-control"
+                   placeholder="Select check-in date"
+                   readonly
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label for="checkOut" class="form-label">
+                Check-out Date
+            </label>
+
+            <input type="text"
+                   name="checkOut"
+                   id="checkOut"
+                   class="form-control"
+                   placeholder="Select check-out date"
+                   readonly
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Price (Per Night)</label>
+
+            <input type="text"
+                   id="price"
+                   value="<%= listing.price %>"
+                   class="form-control"
+                   readonly>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Total Price</label>
+
+            <input type="text"
+                   id="total"
+                   class="form-control"
+                   placeholder="Total price will appear here"
+                   readonly>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Confirm Booking
+        </button>
+
+    </form>
 </div>
 
-<div class="mb-3">
-    <label for="total" class="form-label">Total Price</label>
-    <input type="text" id="total" class="form-control" readonly>
-</div>
-  </div>
-    </form>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <script>
     const num = document.getElementById("number");
-    const day = document.getElementById("days");
+    const checkIn = document.getElementById("checkIn");
+    const checkOut = document.getElementById("checkOut");
     const priceInput = document.getElementById("price");
     const totalInput = document.getElementById("total");
+    const bookingForm = document.getElementById("bookingForm");
 
-    function calculatePrice() {
-        const persons = Number(num.value);
-        const days = Number(day.value);
-        const pricePerDay = Number(priceInput.value);
+    // Existing confirmed bookings from the controller
+    const existingBookings = <%- JSON.stringify(
+        (existingBookings || []).map(booking => ({
+            checkIn: booking.checkIn.toISOString().slice(0, 10),
+            checkOut: booking.checkOut.toISOString().slice(0, 10)
+        }))
+    ) %>;
 
-        if (persons > 0 && days > 0) {
-            const total = persons * days * pricePerDay;
-            totalInput.value = total;
-        } else {
-            totalInput.value = "";
-        }
+    // Format a date as YYYY-MM-DD using local calendar values
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
     }
 
+    // Get today's date at midnight
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Convert today's date into Flatpickr-compatible format
+    const todayString = formatDate(today);
+
+    // Check whether a date falls inside an existing booking
+    function isBooked(dateString) {
+        return existingBookings.some(booking => {
+            return dateString >= booking.checkIn &&
+                   dateString < booking.checkOut;
+        });
+    }
+
+    // Check-in: occupied nights cannot be selected
+    function disableCheckIn(date) {
+        return isBooked(formatDate(date));
+    }
+
+    // Check-out: a booked check-in date can be a checkout boundary.
+    // Other dates inside an existing booking cannot be selected.
+    function disableCheckOut(date) {
+        const dateString = formatDate(date);
+
+        return existingBookings.some(booking => {
+            return dateString > booking.checkIn &&
+                   dateString < booking.checkOut;
+        });
+    }
+
+    // Check whether the selected date range overlaps an existing booking
+    function checkAvailability() {
+        const selectedStart = checkIn.value;
+        const selectedEnd = checkOut.value;
+
+        if (!selectedStart || !selectedEnd) {
+            return false;
+        }
+
+        return !existingBookings.some(booking => {
+            return selectedStart < booking.checkOut &&
+                   selectedEnd > booking.checkIn;
+        });
+    }
+
+    // Calculate total price
+    function calculatePrice() {
+        totalInput.value = "";
+
+        const guests = Number(num.value);
+        const price = Number(priceInput.value);
+
+        if (
+            !checkIn.value ||
+            !checkOut.value ||
+            checkOut.value <= checkIn.value ||
+            !Number.isInteger(guests) ||
+            guests < 1 ||
+            guests > 12 ||
+            !Number.isFinite(price) ||
+            price <= 0
+        ) {
+            return;
+        }
+
+        if (!checkAvailability()) {
+            alert("Selected dates are already booked!");
+
+            checkInPicker.clear();
+            checkOutPicker.clear();
+
+            return;
+        }
+
+        const start = new Date(checkIn.value + "T00:00:00");
+        const end = new Date(checkOut.value + "T00:00:00");
+
+        const nights = Math.round(
+            (end - start) / (1000 * 60 * 60 * 24)
+        );
+
+        totalInput.value = nights * price;
+    }
+
+    // Check-in calendar
+    const checkInPicker = flatpickr(checkIn, {
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        disable: [disableCheckIn],
+        allowInput: false,
+
+        onChange: function(selectedDates) {
+            checkOutPicker.clear();
+            totalInput.value = "";
+
+            if (selectedDates.length > 0) {
+                const nextDay = new Date(selectedDates[0]);
+                nextDay.setDate(nextDay.getDate() + 1);
+
+                checkOutPicker.set("minDate", nextDay);
+            } else {
+                checkOutPicker.set("minDate", "today");
+            }
+        }
+    });
+
+    // Check-out calendar
+    const checkOutPicker = flatpickr(checkOut, {
+        minDate: "today",
+        dateFormat: "Y-m-d",
+        disable: [disableCheckOut],
+        allowInput: false,
+
+        onChange: function() {
+            calculatePrice();
+        }
+    });
+
+    // Recalculate when guest count changes
     num.addEventListener("input", calculatePrice);
-    day.addEventListener("input", calculatePrice);
+
+    // Validate before submitting
+    bookingForm.addEventListener("submit", function(event) {
+        calculatePrice();
+
+        if (
+            !checkIn.value ||
+            !checkOut.value ||
+            !num.value ||
+            !totalInput.value ||
+            Number(totalInput.value) <= 0 ||
+            !checkAvailability()
+        ) {
+            event.preventDefault();
+            alert("Please select valid booking details.");
+        }
+    });
 </script>

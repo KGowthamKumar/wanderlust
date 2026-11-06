@@ -1,4 +1,5 @@
 const Listing = require("../models/listing");
+const Booking = require("../models/booking.js");
 // Home Page
 module.exports.index = (req, res) => {
     res.render("home.ejs");
@@ -6,8 +7,18 @@ module.exports.index = (req, res) => {
 
 // Show All Listings
 module.exports.renderNewForm = async (req, res) => {
-    const allListings = await Listing.find({});
-    res.render("index.ejs", { allListings });
+    try {
+        console.log("Connection state:", Listing.db.readyState);
+        console.log("Starting listings query...");
+
+        const allListings = await Listing.find({}).maxTimeMS(5000);
+
+        console.log("Listings found:", allListings.length);
+        res.render("index.ejs", { allListings });
+    } catch (err) {
+        console.error("Listings query failed:", err);
+        res.status(500).send(err.message);
+    }
 };
 
 // Render New Listing Form
@@ -17,19 +28,71 @@ module.exports.createListing = async(req, res) => {
 };
 
 // Show Single Listing
+
 module.exports.showListing = async (req, res) => {
     let { id } = req.params;
-    let listing = await Listing.findById(id).populate({path:"reviews",
-      populate:{
-        path:"author",
-      }}
-    ).populate("owner")
-    ;
+
+    let listing = await Listing.findById(id)
+        .populate({
+            path: "reviews",
+            populate: {
+                path: "author",
+            }
+        })
+        .populate("owner");
+
     if (!listing) {
         req.flash("error", "Listing does not exist");
         return res.redirect("/listings");
-    }  
-    res.render("show.ejs", { listing });
+    }
+
+    // Start from today at midnight
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Show the next 7 days
+    const nextWeek = new Date(today);
+    nextWeek.setDate(today.getDate() + 7);
+
+    // Find confirmed bookings that overlap this 7-day window
+    const bookings = await Booking.find({
+        listing: id,
+        status: "confirmed",
+        checkIn: { $lt: nextWeek },
+        checkOut: { $gt: today }
+    }).sort({ checkIn: 1 });
+
+    // Calculate available date ranges
+    const availableRanges = [];
+    let start = new Date(today);
+
+    for (const booking of bookings) {
+        const checkIn = new Date(booking.checkIn);
+        const checkOut = new Date(booking.checkOut);
+
+        if (checkIn > start) {
+            availableRanges.push({
+                from: new Date(start),
+                to: new Date(checkIn < nextWeek ? checkIn : nextWeek)
+            });
+        }
+
+        if (checkOut > start) {
+            start = new Date(checkOut);
+        }
+    }
+
+    if (start < nextWeek) {
+        availableRanges.push({
+            from: new Date(start),
+            to: new Date(nextWeek)
+        });
+    }
+
+    res.render("show.ejs", {
+        listing,
+        availableRanges
+    });
 };
 
 // Add New Listing

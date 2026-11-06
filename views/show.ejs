@@ -66,6 +66,23 @@
                         </p>
 
                     </div>
+      
+<div class="mb-3">
+    <h5>Available dates (next 7 days)</h5>
+
+    <% if (availableRanges.length === 0) { %>
+        <p class="text-danger">No available dates in the next 7 days.</p>
+    <% } else { %>
+        <% availableRanges.forEach(range => { %>
+            <p class="text-success">
+                <i class="fa-regular fa-calendar"></i>
+                <%= range.from.toLocaleDateString("en-IN") %>
+                -
+                <%= range.to.toLocaleDateString("en-IN") %>
+            </p>
+        <% }) %>
+    <% } %>
+</div>
 
 
                     <!-- Owner Actions -->
@@ -105,11 +122,10 @@
             </div>
 
         </div>
-
     </div>
-
-
-
+     <a href="/bookings/<%= listing._id %>" class="btn btn-danger">
+    Book Now
+</a>
     <!-- Review Form -->
 
     <% if(currUser) {%>

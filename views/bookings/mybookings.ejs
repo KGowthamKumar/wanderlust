@@ -1,0 +1,145 @@
+
+<% layout("/layouts/boilerplates.ejs") %>
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Bookings</h2>
+
+        <a href="/listings/allListings" class="btn btn-outline-primary">
+            Explore Listings
+        </a>
+    </div>
+
+    <% if (!bookings || bookings.length === 0) { %>
+
+        <div class="alert alert-info">
+            You haven't booked any properties yet.
+        </div>
+
+    <% } else { %>
+
+        <div class="row">
+
+            <% bookings.forEach(booking => { %>
+
+                <div class="col-md-6 col-lg-4 mb-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        <% if (booking.listing) { %>
+
+                            <img
+                                src="<%= booking.listing.image?.url || 'https://placehold.co/600x400?text=No+Image' %>"
+                                class="card-img-top"
+                                alt="Listing image"
+                                style="height: 220px; object-fit: cover;"
+                            >
+
+                        <% } else { %>
+
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height: 220px;">
+                                Listing unavailable
+                            </div>
+
+                        <% } %>
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                <%= booking.listing ? booking.listing.title : "Deleted Listing" %>
+                            </h5>
+
+                            <% if (booking.listing) { %>
+                                <p class="text-muted mb-2">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <%= booking.listing.location %>
+                                </p>
+                            <% } %>
+
+                            <hr>
+
+                            <p>
+                                <strong>Booking ID:</strong>
+                                <small><%= booking._id %></small>
+                            </p>
+
+                            <p>
+                                <strong>Check-in:</strong>
+                                <%= new Date(booking.checkIn).toLocaleDateString("en-IN") %>
+                            </p>
+
+                            <p>
+                                <strong>Check-out:</strong>
+                                <%= new Date(booking.checkOut).toLocaleDateString("en-IN") %>
+                            </p>
+
+                            <p>
+                                <strong>Guests:</strong>
+                                <%= booking.guests || "N/A" %>
+                            </p>
+
+                            <p>
+                                <strong>Total Price:</strong>
+                                ₹<%= booking.totalPrice || 0 %>
+                            </p>
+
+                            <p>
+                                <strong>Booking Status:</strong>
+
+                                <% if (booking.status === "confirmed") { %>
+                                    <span class="badge bg-success">
+                                        Confirmed
+                                    </span>
+                                <% } else if (booking.status === "cancelled") { %>
+                                    <span class="badge bg-secondary">
+                                        Cancelled
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-warning text-dark">
+                                        <%= booking.status %>
+                                    </span>
+                                <% } %>
+                            </p>
+
+                            <% if (booking.status === "confirmed") { %>
+
+                                <form
+                                    action="/bookings/<%= booking._id %>/cancel"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-danger w-100"
+                                    >
+                                        Cancel Booking
+                                    </button>
+                                </form>
+
+                            <% } %>
+
+                            <% if (booking.listing) { %>
+
+                                <a
+                                    href="/listings/allListings/<%= booking.listing._id %>"
+                                    class="btn btn-outline-primary w-100 mt-2"
+                                >
+                                    View Listing
+                                </a>
+
+                            <% } %>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    <% } %>
+
+</div>

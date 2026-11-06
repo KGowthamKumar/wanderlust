@@ -7,4 +7,9 @@ router.route("/search")
   .post(
    wrapAsync(searchController.searchListings)
   );
+
+router.route("/search/clear")
+.get(
+   searchController.clearListing
+)
   module.exports = router;
