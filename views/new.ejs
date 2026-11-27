@@ -1,185 +1,281 @@
-<!-- <% layout("/layouts/boilerplates") %> 
-<div class="offset-4">
-    <h3>CREATING A NEW LISTING</h3>  
-    <form action="/listings" method="post" class="needs-validation" novalidate enctype="multipart/form-data">
+<link rel="stylesheet" href="/css/new.css">
+<form action="/listings" method="post" enctype="multipart/form-data">
+<div class="mb-4">
+    <label class="form-label fw-semibold">
+        What type of property do you want to list?
+    </label>
 
-        <input type="text" class="form-control" name="listing[title]" placeholder="enter the title*" required><br><br>
-
-        <textarea class="form-control" name="listing[description]" placeholder="enter the description" required></textarea><br><br>
-
-        <input type="file" class="form-control" name="listing[image]" placeholder="upload image"><br><br>
-
-        <input type="number" class="form-control" name="listing[price]" placeholder="enter the price*" required><br><br>
-
-        <input type="text" class="form-control" name="listing[location]" placeholder="enter the location*" required><br><br>
-
-        <input type="text" class="form-control" name="listing[country]" placeholder="enter the country*" required><br><br>
-
-        <button class="btn btn-primary">Add</button>
-
-    </form>
-</div> -->
-<% layout("/layouts/boilerplates") %>
-
-<div class="container py-5">
-
-    <div class="row justify-content-center">
-
-        <div class="col-lg-7 col-md-9">
-
-            <div class="listing-form-card">
-
-                <div class="text-center mb-4">
-                    <h2 class="fw-bold">Create a New Listing</h2>
-                    <p class="text-muted">
-                        Add a beautiful place for travelers to discover.
-                    </p>
-                </div>
-
-                <form
-                    action="/listings"
-                    method="post"
-                    class="needs-validation"
-                    novalidate
-                    enctype="multipart/form-data"
-                >
-
-                    <!-- Title -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Listing Title
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control custom-input"
-                            name="listing[title]"
-                            placeholder="e.g. Luxury Beach Villa"
-                            required
-                        >
-
-                        <div class="invalid-feedback">
-                            Please enter a title.
-                        </div>
-                    </div>
-
-
-                    <!-- Description -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Description
-                        </label>
-
-                        <textarea
-                            class="form-control custom-input"
-                            name="listing[description]"
-                            placeholder="Describe your property..."
-                            rows="5"
-                            required
-                        ></textarea>
-
-                        <div class="invalid-feedback">
-                            Please enter a description.
-                        </div>
-                    </div>
-
-
-                    <!-- Image -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Listing Image
-                        </label>
-
-                        <input
-                            type="file"
-                            class="form-control custom-input"
-                            name="listing[image]"
-                            accept="image/png, image/jpeg, image/jpg"
-                        >
-
-                        <small class="text-muted">
-                            Upload a clear image of your property.
-                        </small>
-                    </div>
-
-
-                    <!-- Price -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Price per night
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">₹</span>
-
-                            <input
-                                type="number"
-                                class="form-control custom-input"
-                                name="listing[price]"
-                                placeholder="Enter price"
-                                min="0"
-                                required
-                            >
-                        </div>
-
-                        <div class="invalid-feedback">
-                            Please enter a valid price.
-                        </div>
-                    </div>
-
-
-                    <!-- Location -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Location
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control custom-input"
-                            name="listing[location]"
-                            placeholder="e.g. Goa"
-                            required
-                        >
-
-                        <div class="invalid-feedback">
-                            Please enter a location.
-                        </div>
-                    </div>
-
-
-                    <!-- Country -->
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold">
-                            Country
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control custom-input"
-                            name="listing[country]"
-                            placeholder="e.g. India"
-                            required
-                        >
-
-                        <div class="invalid-feedback">
-                            Please enter a country.
-                        </div>
-                    </div>
-
-
-                    <!-- Button -->
-                    <button class="btn btn-primary w-100 add-listing-btn">
-                        <i class="fa-solid fa-plus me-2"></i>
-                        Add Listing
-                    </button>
-
-                </form>
-
+    <div class="row g-3">
+        <div class="col-6">
+            <div class="property-option" onclick="selectProperty('hotel')">
+                <h5>🏨 Hotel</h5>
+                <p class="text-muted small">
+                    List a hotel with multiple room categories.
+                </p>
             </div>
-
         </div>
+
+        <div class="col-6">
+            <div class="property-option" onclick="selectProperty('villa')">
+                <h5>🏡 Villa</h5>
+                <p class="text-muted small">
+                    List an entire private property.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <input
+        type="hidden"
+        name="listing[propertyType]"
+        id="propertyType"
+        required
+    >
+</div>
+<!-- Common Listing Details -->
+    <div id="commonListingForm">
+
+    <h4 class="mb-3">Basic Property Details</h4>
+
+    <!-- Property Title -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Property Title</label>
+        <input
+            type="text"
+            class="form-control"
+            name="listing[title]"
+            placeholder="Enter property name"
+            required
+        >
+    </div>
+
+    <!-- Description -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <textarea
+            class="form-control"
+            name="listing[description]"
+            placeholder="Describe your property"
+            required
+        ></textarea>
+    </div>
+
+    <!-- Image -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Property Image</label>
+        <input
+            type="file"
+            class="form-control"
+            name="listing[image]"
+            accept="image/*"
+            required
+        >
+    </div>
+
+    <!-- Location -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Location</label>
+        <input
+            type="text"
+            class="form-control"
+            name="listing[location]"
+            placeholder="Enter location"
+            required
+        >
+    </div>
+
+    <!-- Country -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Country</label>
+        <input
+            type="text"
+            class="form-control"
+            name="listing[country]"
+            placeholder="Enter country"
+            required
+        >
+    </div>
+
+</div>
+
+<!-- Hotel Form -->
+<!-- Hotel Form -->
+<div id="hotelForm" style="display: none;">
+
+    <h4 class="mb-3">Hotel Details</h4>
+
+    <!-- Facilities -->
+    <div id="hotelFacilities">
+    <input name="hotel[facilities][]" placeholder="Enter facility">
+</div>
+
+<button type="button" onclick="addFacility('hotelFacilities', 'hotel[facilities][]')">
+    Add Facility
+</button>
+    <!-- Check-in -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">
+            Check-in Time
+        </label>
+
+        <input
+            type="time"
+            class="form-control"
+            name="hotel[checkInTime]"
+            required
+        >
+    </div>
+
+    <!-- Check-out -->
+    <div class="mb-3">
+        <label class="form-label fw-semibold">
+            Check-out Time
+        </label>
+
+        <input
+            type="time"
+            class="form-control"
+            name="hotel[checkOutTime]"
+            required
+        >
+    </div>
+    <hr>
+
+<h5>Room Categories</h5>
+
+<div id="roomCategories">
+
+    <div class="room-category mb-3">
+
+        <label>Category Name</label>
+        <select name="roomCategories[0][name]" required>
+            <option value="">Select Category</option>
+            <option value="standard">Standard</option>
+            <option value="luxury">Luxury</option>
+            <option value="family">Family</option>
+        </select>
+
+        <label>Capacity</label>
+        <input
+            type="number"
+            name="roomCategories[0][capacity]"
+            min="1"
+            required
+        >
+
+        <label>Total Rooms</label>
+        <input
+            type="number"
+            name="roomCategories[0][totalRooms]"
+            min="0"
+            required
+        >
+
+        <label>Price Per Night</label>
+        <input
+            type="number"
+            name="roomCategories[0][pricePerNight]"
+            min="0"
+            required
+        >
 
     </div>
 
 </div>
+
+<button type="button" onclick="addRoomCategory()">
+    Add Another Category
+</button>
+
+</div>
+<!-- Villa Form -->
+<div id="villaForm" style="display: none;">
+
+    <h4 class="mb-3">Villa Details</h4>
+
+    <!-- Maximum Guest Capacity -->
+    <div class="mb-3">
+        <label>Maximum Guest Capacity</label>
+        <input
+            type="number"
+            class="form-control"
+            name="villa[maxGuestCapacity]"
+            min="1"
+            required
+        >
+    </div>
+
+    <!-- Price Per Night -->
+    <div class="mb-3">
+        <label>Price Per Night</label>
+        <input
+            type="number"
+            class="form-control"
+            name="villa[pricePerNight]"
+            min="0"
+            required
+        >
+    </div>
+
+    <!-- Bedrooms -->
+    <div class="mb-3">
+        <label>Bedrooms</label>
+        <input
+            type="number"
+            class="form-control"
+            name="villa[bedrooms]"
+            min="1"
+            required
+        >
+    </div>
+
+    <!-- Bathrooms -->
+    <div class="mb-3">
+        <label>Bathrooms</label>
+        <input
+            type="number"
+            class="form-control"
+            name="villa[bathrooms]"
+            min="1"
+            required
+        >
+    </div>
+
+    <!-- Facilities -->
+   <div id="villaFacilities">
+    <input name="villa[facilities][]" placeholder="Enter facility">
+</div>
+
+<button type="button" onclick="addFacility('villaFacilities', 'villa[facilities][]')">
+    Add Facility
+</button>
+
+    <!-- Check-in -->
+    <div class="mb-3">
+        <label>Check-in Time</label>
+        <input
+            type="time"
+            class="form-control"
+            name="villa[checkInTime]"
+            required
+        >
+    </div>
+
+    <!-- Check-out -->
+    <div class="mb-3">
+        <label>Check-out Time</label>
+        <input
+            type="time"
+            class="form-control"
+            name="villa[checkOutTime]"
+            required
+        >
+    </div>
+
+</div>
+    <button type="submit" class="btn btn-primary">
+        Create Listing
+    </button>
+</form>
+
+<script src="/js/new.js"></script>

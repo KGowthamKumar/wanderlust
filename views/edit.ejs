@@ -1,53 +1,511 @@
+
 <% layout("/layouts/boilerplates.ejs") %>
+
+<link rel="stylesheet" href="/css/new.css">
 <link rel="stylesheet" href="/css/edit.css">
+
 <div class="edit-container">
 
     <h2>Edit Listing</h2>
     <p class="text-muted"><%= listing.title %></p>
 
-    <form method="post"
-          action="/listings/<%= listing._id %>?_method=PUT"
-          enctype="multipart/form-data">
+    <form
+        method="post"
+        action="/listings/<%= listing._id %>?_method=PUT"
+        enctype="multipart/form-data"
+    >
 
-        <label>Title</label>
-        <input class="form-control"
-               type="text"
-               name="listing[title]"
-               value="<%= listing.title %>">
+        <!-- Property Type Selection -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">
+                What type of property do you want to list?
+            </label>
 
-        <label>Description</label>
-        <textarea class="form-control"
-                  name="listing[description]"><%= listing.description %></textarea>
+            <div class="row g-3">
 
-        <label>Current Image</label>
-        <img class="current-image" src="<%= originalimage %>">
+                <div class="col-6">
+                    <div class="property-option"
+                         onclick="selectEditProperty('hotel')">
+                        <h5>🏨 Hotel</h5>
+                        <p class="text-muted small">
+                            List a hotel with multiple room categories.
+                        </p>
+                    </div>
+                </div>
 
-        <label>Change Image</label>
-        <input class="form-control"
-               type="file"
-               name="listing[image]">
+                <div class="col-6">
+                    <div class="property-option"
+                         onclick="selectEditProperty('villa')">
+                        <h5>🏡 Villa</h5>
+                        <p class="text-muted small">
+                            List an entire private property.
+                        </p>
+                    </div>
+                </div>
 
-        <label>Price</label>
-        <input class="form-control"
-               type="number"
-               name="listing[price]"
-               value="<%= listing.price %>">
+            </div>
 
-        <label>Location</label>
-        <input class="form-control"
-               type="text"
-               name="listing[location]"
-               value="<%= listing.location %>">
+            <input
+                type="hidden"
+                name="listing[propertyType]"
+                id="propertyType"
+                value="<%= listing.propertyType %>"
+                required
+            >
+        </div>
 
-        <label>Country</label>
-        <input class="form-control"
-               type="text"
-               name="listing[country]"
-               value="<%= listing.country %>">
 
-        <button class="btn btn-danger mt-3">
+        <!-- Common Listing Details -->
+        <div id="commonListingForm">
+
+            <h4 class="mb-3">Basic Property Details</h4>
+
+            <div class="mb-3">
+                <label>Property Title</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="listing[title]"
+                    value="<%= listing.title %>"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label>Description</label>
+                <textarea
+                    class="form-control"
+                    name="listing[description]"
+                    required
+                ><%= listing.description %></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Current Image</label>
+                <img
+                    class="current-image"
+                    src="<%= originalimage %>"
+                >
+            </div>
+
+            <div class="mb-3">
+                <label>Change Image</label>
+                <input
+                    type="file"
+                    class="form-control"
+                    name="listing[image]"
+                    accept="image/*"
+                >
+            </div>
+
+            <div class="mb-3">
+                <label>Location</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="listing[location]"
+                    value="<%= listing.location %>"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label>Country</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    name="listing[country]"
+                    value="<%= listing.country %>"
+                    required
+                >
+            </div>
+
+        </div>
+
+
+        <!-- Hotel Form -->
+        <div id="hotelForm" style="display: none;">
+
+            <h4 class="mb-3">Hotel Details</h4>
+
+            <!-- Hotel Facilities -->
+            <label>Facilities</label>
+
+            <div id="hotelFacilities">
+
+                <% if (hotel && hotel.facilities.length > 0) { %>
+
+                    <% hotel.facilities.forEach(function(facility) { %>
+
+                        <input
+                            type="text"
+                            name="hotel[facilities][]"
+                            value="<%= facility %>"
+                            placeholder="Enter facility"
+                        >
+
+                    <% }) %>
+
+                <% } else { %>
+
+                    <input
+                        type="text"
+                        name="hotel[facilities][]"
+                        placeholder="Enter facility"
+                    >
+
+                <% } %>
+
+            </div>
+
+            <button
+                type="button"
+                onclick="addEditFacility('hotelFacilities', 'hotel[facilities][]')"
+            >
+                Add Facility
+            </button>
+
+
+            <!-- Hotel Check-in -->
+            <div class="mb-3">
+                <label>Check-in Time</label>
+
+                <input
+                    type="time"
+                    class="form-control"
+                    name="hotel[checkInTime]"
+                    value="<%= hotel ? hotel.checkInTime : '' %>"
+                    required
+                >
+            </div>
+
+
+            <!-- Hotel Check-out -->
+            <div class="mb-3">
+                <label>Check-out Time</label>
+
+                <input
+                    type="time"
+                    class="form-control"
+                    name="hotel[checkOutTime]"
+                    value="<%= hotel ? hotel.checkOutTime : '' %>"
+                    required
+                >
+            </div>
+
+
+            <hr>
+
+            <h5>Room Categories</h5>
+
+            <div id="roomCategories">
+
+                <% if (roomCategories && roomCategories.length > 0) { %>
+
+                    <% roomCategories.forEach(function(category, index) { %>
+
+                        <div class="room-category mb-3">
+
+                            <label>Category Name</label>
+
+                            <select
+                                name="roomCategories[<%= index %>][name]"
+                                required
+                            >
+                                <option value="">Select Category</option>
+
+                                <option value="standard"
+                                    <%= category.name === "standard" ? "selected" : "" %>>
+                                    Standard
+                                </option>
+
+                                <option value="luxury"
+                                    <%= category.name === "luxury" ? "selected" : "" %>>
+                                    Luxury
+                                </option>
+
+                                <option value="family"
+                                    <%= category.name === "family" ? "selected" : "" %>>
+                                    Family
+                                </option>
+
+                            </select>
+
+
+                            <label>Capacity</label>
+
+                            <input
+                                type="number"
+                                name="roomCategories[<%= index %>][capacity]"
+                                value="<%= category.capacity %>"
+                                min="1"
+                                required
+                            >
+
+
+                            <label>Total Rooms</label>
+
+                            <input
+                                type="number"
+                                name="roomCategories[<%= index %>][totalRooms]"
+                                value="<%= category.totalRooms %>"
+                                min="0"
+                                required
+                            >
+
+
+                            <label>Price Per Night</label>
+
+                            <input
+                                type="number"
+                                name="roomCategories[<%= index %>][pricePerNight]"
+                                value="<%= category.pricePerNight %>"
+                                min="0"
+                                required
+                            >
+
+                        </div>
+
+                    <% }) %>
+
+                <% } else { %>
+
+                    <p>No room categories found. Add a category below.</p>
+
+                <% } %>
+
+            </div>
+
+            <button
+                type="button"
+                onclick="addEditRoomCategory()"
+            >
+                Add Another Category
+            </button>
+
+        </div>
+
+
+        <!-- Villa Form -->
+        <div id="villaForm" style="display: none;">
+
+            <h4 class="mb-3">Villa Details</h4>
+
+            <div class="mb-3">
+                <label>Maximum Guest Capacity</label>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    name="villa[maxGuestCapacity]"
+                    value="<%= villa ? villa.maxGuestCapacity : '' %>"
+                    min="1"
+                    required
+                >
+            </div>
+
+
+            <div class="mb-3">
+                <label>Price Per Night</label>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    name="villa[pricePerNight]"
+                    value="<%= villa ? villa.pricePerNight : '' %>"
+                    min="0"
+                    required
+                >
+            </div>
+
+
+            <div class="mb-3">
+                <label>Bedrooms</label>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    name="villa[bedrooms]"
+                    value="<%= villa ? villa.bedrooms : '' %>"
+                    min="1"
+                    required
+                >
+            </div>
+
+
+            <div class="mb-3">
+                <label>Bathrooms</label>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    name="villa[bathrooms]"
+                    value="<%= villa ? villa.bathrooms : '' %>"
+                    min="1"
+                    required
+                >
+            </div>
+
+
+            <!-- Villa Facilities -->
+            <label>Facilities</label>
+
+            <div id="villaFacilities">
+
+                <% if (villa && villa.facilities.length > 0) { %>
+
+                    <% villa.facilities.forEach(function(facility) { %>
+
+                        <input
+                            type="text"
+                            name="villa[facilities][]"
+                            value="<%= facility %>"
+                            placeholder="Enter facility"
+                        >
+
+                    <% }) %>
+
+                <% } else { %>
+
+                    <input
+                        type="text"
+                        name="villa[facilities][]"
+                        placeholder="Enter facility"
+                    >
+
+                <% } %>
+
+            </div>
+
+            <button
+                type="button"
+                onclick="addEditFacility('villaFacilities', 'villa[facilities][]')"
+            >
+                Add Facility
+            </button>
+
+
+            <div class="mb-3">
+                <label>Check-in Time</label>
+
+                <input
+                    type="time"
+                    class="form-control"
+                    name="villa[checkInTime]"
+                    value="<%= villa ? villa.checkInTime : '' %>"
+                    required
+                >
+            </div>
+
+
+            <div class="mb-3">
+                <label>Check-out Time</label>
+
+                <input
+                    type="time"
+                    class="form-control"
+                    name="villa[checkOutTime]"
+                    value="<%= villa ? villa.checkOutTime : '' %>"
+                    required
+                >
+            </div>
+
+        </div>
+
+
+        <button type="submit" class="btn btn-primary mt-3">
             Save Changes
         </button>
 
     </form>
+
 </div>
+
+
+<script>
+
+    // Property selection
+    function selectEditProperty(type) {
+
+        document.getElementById("propertyType").value = type;
+
+        const hotelForm = document.getElementById("hotelForm");
+        const villaForm = document.getElementById("villaForm");
+
+        hotelForm.style.display = type === "hotel" ? "block" : "none";
+        villaForm.style.display = type === "villa" ? "block" : "none";
+
+        hotelForm.querySelectorAll("input, select, textarea").forEach(input => {
+            input.disabled = type !== "hotel";
+        });
+
+        villaForm.querySelectorAll("input, select, textarea").forEach(input => {
+            input.disabled = type !== "villa";
+        });
+    }
+
+
+    // Add facility
+    function addEditFacility(containerId, inputName) {
+
+        const container = document.getElementById(containerId);
+
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.name = inputName;
+        input.placeholder = "Enter facility";
+
+        container.appendChild(input);
+    }
+
+
+    // Start new category indexes after existing categories
+    let editCategoryCount = <%= roomCategories.length %>;
+
+
+    // Add room category
+    function addEditRoomCategory() {
+
+        const container = document.getElementById("roomCategories");
+
+        const div = document.createElement("div");
+
+        div.className = "room-category mb-3";
+
+        div.innerHTML = `
+            <label>Category Name</label>
+
+            <select name="roomCategories[${editCategoryCount}][name]" required>
+                <option value="">Select Category</option>
+                <option value="standard">Standard</option>
+                <option value="luxury">Luxury</option>
+                <option value="family">Family</option>
+            </select>
+
+            <label>Capacity</label>
+            <input type="number"
+                name="roomCategories[${editCategoryCount}][capacity]"
+                min="1" required>
+
+            <label>Total Rooms</label>
+            <input type="number"
+                name="roomCategories[${editCategoryCount}][totalRooms]"
+                min="0" required>
+
+            <label>Price Per Night</label>
+            <input type="number"
+                name="roomCategories[${editCategoryCount}][pricePerNight]"
+                min="0" required>
+        `;
+
+        container.appendChild(div);
+
+        editCategoryCount++;
+    }
+
+
+    // Automatically select the existing property type
+    selectEditProperty("<%= listing.propertyType %>");
+
+</script>

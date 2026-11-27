@@ -9,6 +9,8 @@ const dbUrl = process.env.ATLAS_DB;
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
+const { data } = require("./init/data.js")
+
 
 console.log("ATLAS_DB loaded:", !!dbUrl);
 
@@ -24,7 +26,7 @@ mongoose.connect(dbUrl)
 const Listing = require("./models/listing.js");
 const Review = require("./models/review");
 const User = require("./models/User.js");
-
+const bookingRoutes=require("./routes/bookingRoutes.js");
 const ejsMate = require("ejs-mate");
 const methodOverride = require("method-override");
 const session = require("express-session");
@@ -42,7 +44,7 @@ const userRouter = require("./routes/user.js");
 const searchRouter = require("./routes/searchRouter.js");
 
 // NEW: Booking router
-const bookingsRouter = require("./routes/booking.js");
+
 
 const { isLoggedin } = require("./middileware.js");
 
@@ -50,7 +52,6 @@ const app = express();
 
 // Middleware
 app.use(methodOverride("_method"));
-
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
@@ -91,7 +92,7 @@ app.use(flash());
 // Passport
 app.use(passport.initialize());
 app.use(passport.session());
-
+app.use("/booking", bookingRoutes);
 passport.use(new LocalStrategy(User.authenticate()));
 
 passport.serializeUser(User.serializeUser());
@@ -130,7 +131,7 @@ app.get("/search", async (req, res) => {
 app.use("/listings", listingsRouter);
 
 // NEW: Booking router
-app.use("/bookings", bookingsRouter);
+// app.use("/booking", bookingsRouter);
 
 // Wishlist
 app.post("/listings/:id/wishlist", isLoggedin, async (req, res) => {

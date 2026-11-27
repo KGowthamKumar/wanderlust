@@ -19,58 +19,8 @@
     <nav class="navbar bg-body-tertiary">
         <div class="container-fluid">
 
-            <form
-                method="post"
-                action="/selected/search"
-                class="d-flex gap-2 w-100"
-            >
+    
 
-                <!-- Search -->
-                <input
-                    class="form-control"
-                    type="search"
-                    placeholder="Search destination..."
-                    name="q"
-                >
-
-                <!-- Country -->
-                <select class="form-select" name="country">
-                    <option value="">All Countries</option>
-                    <option value="India">India</option>
-                    <option value="USA">USA</option>
-                    <option value="Japan">Japan</option>
-                </select>
-
-                <!-- Minimum Price -->
-                <input
-                    class="form-control"
-                    type="number"
-                    name="minPrice"
-                    placeholder="Min price"
-                >
-
-                <!-- Maximum Price -->
-                <input
-                    class="form-control"
-                    type="number"
-                    name="maxPrice"
-                    placeholder="Max price"
-                >
-
-                <!-- Sort -->
-                <select class="form-select" name="sort">
-                    <option value="">Sort By</option>
-                    <option value="low">Price: Low to High</option>
-                    <option value="high">Price: High to Low</option>
-                </select>
-
-                <!-- Search -->
-                <button
-                    class="btn btn-outline-success"
-                    type="submit"
-                >
-                    Search
-                </button>
 
                 <!-- Clear -->
                 <a
@@ -79,8 +29,6 @@
                 >
                     Clear
                 </a>
-
-            </form>
 
         </div>
     </nav>
@@ -131,13 +79,19 @@
                                 </p>
 
                                 <!-- Price -->
-                                <p class="fw-bold">
-                                    ₹<%= listing.price %> / night
-                                </p>
+                                    <span>
+        <% const price = priceByListingId[listing._id.toString()]; %>
+
+        <% if (price !== undefined) { %>
+            ₹<%= price.toLocaleString("en-IN") %>
+        <% } else { %>
+            Price unavailable
+        <% } %>
+    </span>
 
                                 <!-- View -->
                                 <a
-                                    href="/listings/<%= listing._id %>"
+                                    href="/listings/allListings/<%= listing._id %>"
                                     class="btn btn-primary"
                                 >
                                     View Listing

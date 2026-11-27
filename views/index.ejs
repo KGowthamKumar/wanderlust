@@ -1,36 +1,15 @@
 <% layout("/layouts/boilerplates") %>
-
 <%- include("./includes/search.ejs") %>
-
 <link rel="stylesheet" href="/css/wishlist.css">
 
-<div class="container mt-4">
-
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
-        <div>
-            <h2 class="fw-bold mb-1">Explore Listings</h2>
-            <p class="text-muted mb-0">
-                Find your perfect place to stay
-            </p>
-        </div>
-
-        <a href="/listings/new" class="btn btn-dark">
-            + Create Listing
-        </a>
-
-    </div>
-
-
     <!-- Success Message -->
-    <% if (success) { %>
+    <!-- <% if (success) { %>
 
         <div class="alert alert-success">
             <%= success %>
         </div>
 
-    <% } %>
+    <% } %> -->
 
 
     <!-- Listings -->
@@ -87,12 +66,18 @@
                                 <%= listing.country %>
                             </p>
 
-                            <p class="listing-price">
-                                <span>
-                                    ₹<%= listing.price.toLocaleString("en-IN") %>
-                                </span>
-                                / night
-                            </p>
+                        <p class="listing-price">
+    <span>
+        <% const price = priceByListingId[listing._id.toString()]; %>
+
+        <% if (price !== undefined) { %>
+            ₹<%= price.toLocaleString("en-IN") %>
+        <% } else { %>
+            Price unavailable
+        <% } %>
+    </span>
+    / night
+</p>     
 
                         </div>
 

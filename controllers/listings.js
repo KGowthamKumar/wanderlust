@@ -1,25 +1,37 @@
 const Listing = require("../models/listing");
-const Booking = require("../models/booking.js");
+const Villa = require("../models/villa");
+const RoomCategory = require("../models/roomcategory");
+const getPriceByListingId = require("../utils/priceUtil");
+const Hotel = require("../models/hotel");
+// const Booking = require("../models/booking.js");
 // Home Page
 module.exports.index = (req, res) => {
     res.render("home.ejs");
 };
 
 // Show All Listings
+
 module.exports.renderNewForm = async (req, res) => {
     try {
-        console.log("Connection state:", Listing.db.readyState);
-        console.log("Starting listings query...");
 
         const allListings = await Listing.find({}).maxTimeMS(5000);
 
+        const priceByListingId = await getPriceByListingId();
+
         console.log("Listings found:", allListings.length);
-        res.render("index.ejs", { allListings });
+        console.log("PRICE MAP:", priceByListingId);
+
+        res.render("index.ejs", {
+            allListings,
+            priceByListingId
+        });
+
     } catch (err) {
         console.error("Listings query failed:", err);
         res.status(500).send(err.message);
     }
 };
+
 
 // Render New Listing Form
 module.exports.createListing = async(req, res) => {
@@ -28,71 +40,59 @@ module.exports.createListing = async(req, res) => {
 };
 
 // Show Single Listing
-
 module.exports.showListing = async (req, res) => {
-    let { id } = req.params;
+    try {
+        let { id } = req.params;
 
-    let listing = await Listing.findById(id)
-        .populate({
-            path: "reviews",
-            populate: {
-                path: "author",
+        let listing = await Listing.findById(id)
+            .populate({
+                path: "reviews",
+                populate: {
+                    path: "author",
+                }
+            })
+            .populate("owner");
+
+        if (!listing) {
+            req.flash("error", "Listing does not exist");
+            return res.redirect("/listings");
+        }
+
+        let hotel = null;
+        let villa = null;
+        let roomCategories = [];
+
+        if (listing.propertyType === "hotel") {
+
+            hotel = await Hotel.findOne({
+                listing: listing._id
+            });
+
+            if (hotel) {
+                roomCategories = await RoomCategory.find({
+                    hotel: hotel._id
+                });
             }
-        })
-        .populate("owner");
 
-    if (!listing) {
-        req.flash("error", "Listing does not exist");
-        return res.redirect("/listings");
-    }
+        } else if (listing.propertyType === "villa") {
 
-    // Start from today at midnight
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Show the next 7 days
-    const nextWeek = new Date(today);
-    nextWeek.setDate(today.getDate() + 7);
-
-    // Find confirmed bookings that overlap this 7-day window
-    const bookings = await Booking.find({
-        listing: id,
-        status: "confirmed",
-        checkIn: { $lt: nextWeek },
-        checkOut: { $gt: today }
-    }).sort({ checkIn: 1 });
-
-    // Calculate available date ranges
-    const availableRanges = [];
-    let start = new Date(today);
-
-    for (const booking of bookings) {
-        const checkIn = new Date(booking.checkIn);
-        const checkOut = new Date(booking.checkOut);
-
-        if (checkIn > start) {
-            availableRanges.push({
-                from: new Date(start),
-                to: new Date(checkIn < nextWeek ? checkIn : nextWeek)
+            villa = await Villa.findOne({
+                listing: listing._id
             });
         }
 
-        if (checkOut > start) {
-            start = new Date(checkOut);
-        }
-    }
-
-    if (start < nextWeek) {
-        availableRanges.push({
-            from: new Date(start),
-            to: new Date(nextWeek)
+        res.render("show.ejs", {
+            listing,
+            hotel,
+            villa,
+            roomCategories
         });
-    }
 
-    res.render("show.ejs", {
-        listing,
-        availableRanges
-    });
+    } catch (err) {
+        console.log(err);
+        req.flash("error", "Something went wrong");
+        res.redirect("/listings");
+    }
 };
 
 // Add New Listing
@@ -102,39 +102,113 @@ module.exports.addListing = async (req, res, next) => {
             req.flash("error", "Please upload an image");
             return res.redirect("/listings/new");
         }
-        console.log(req);
-        let url = req.file.path;
-        let filename = req.file.filename;
 
         const newListing = new Listing(req.body.listing);
-        console.log(newListing)
+
         newListing.image = {
-            url,
-            filename,
+            url: req.file.path,
+            filename: req.file.filename
         };
-        newListing.owner=req.user._id;
+
+        newListing.owner = req.user._id;
+
+        // First save the common Listing document
         await newListing.save();
+
+        if (newListing.propertyType === "hotel") {
+
+            // Create Hotel document
+            const newHotel = new Hotel({
+                ...req.body.hotel,
+                listing: newListing._id
+            });
+
+            await newHotel.save();
+
+            // Create RoomCategory documents
+            for (let category of req.body.roomCategories) {
+                const newCategory = new RoomCategory({
+                    ...category,
+                    hotel: newHotel._id
+                });
+
+                await newCategory.save();
+            }
+
+        } else if (newListing.propertyType === "villa") {
+
+            // Create Villa document
+            const newVilla = new Villa({
+                ...req.body.villa,
+                listing: newListing._id
+            });
+
+            await newVilla.save();
+        }
+
+        req.flash("success", "New listing created successfully");
         res.redirect("/listings/allListings");
+
     } catch (err) {
         next(err);
     }
-     req.flash("success", "New listing created successfully");
 };
 
 // Render Edit Form``
 module.exports.editListing = async (req, res) => {
-    let { id } = req.params;
-    let listing= await Listing.findById(id);
-    if (!listing) {
-        req.flash("error", "Listing does not exist");
-        return res.redirect("/listings");
+    try {
+        let { id } = req.params;
+
+        let listing = await Listing.findById(id);
+
+        if (!listing) {
+            req.flash("error", "Listing does not exist");
+            return res.redirect("/listings");
+        }
+
+        let hotel = null;
+        let villa = null;
+        let roomCategories = [];
+
+        if (listing.propertyType === "hotel") {
+
+            hotel = await Hotel.findOne({
+                listing: listing._id
+            });
+
+            if (hotel) {
+                roomCategories = await RoomCategory.find({
+                    hotel: hotel._id
+                });
+            }
+
+        } else if (listing.propertyType === "villa") {
+
+            villa = await Villa.findOne({
+                listing: listing._id
+            });
+        }
+
+        let originalimage = listing.image.url;
+
+        originalimage = originalimage.replace(
+            "/upload",
+            "/upload/h_300,w_250"
+        );
+
+        res.render("edit.ejs", {
+            listing,
+            hotel,
+            villa,
+            roomCategories,
+            originalimage
+        });
+
+    } catch (err) {
+        console.log(err);
+        req.flash("error", "Something went wrong");
+        res.redirect("/listings");
     }
-   let originalimage = listing.image.url;
-originalimage = originalimage.replace(
-    "/upload",
-    "/upload/h_300,w_250"
-);
-res.render("edit.ejs", { listing, originalimage });
 };
 
 // Update Listing

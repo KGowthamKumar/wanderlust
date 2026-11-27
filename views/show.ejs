@@ -1,10 +1,11 @@
+
 <% layout("/layouts/boilerplates.ejs") %>
 
 <link rel="stylesheet" href="/css/show.css">
 
 <div class="container show-page py-5">
 
-    <!-- Listing Details -->
+    <!-- Common Listing Details -->
     <div class="listing-details-card">
 
         <div class="row g-0">
@@ -20,70 +21,34 @@
                 </div>
             </div>
 
-
-            <!-- Details -->
+            <!-- Common Details -->
             <div class="col-lg-6">
 
                 <div class="listing-info">
 
-                    <div class="d-flex justify-content-between align-items-start">
+                    <p class="listing-owner">
+                        <i class="fa-solid fa-user"></i>
+                        Created by
+                        <b><%= listing.owner.username %></b>
+                    </p>
 
-                        <div>
-                            <p class="listing-owner">
-                                <i class="fa-solid fa-user"></i>
-                                Created by
-                                <b><%= listing.owner.username %></b>
-                            </p>
-
-                            <h1 class="listing-title">
-                                <%= listing.title %>
-                            </h1>
-                        </div>
-
-                    </div>
-
+                    <h1 class="listing-title">
+                        <%= listing.title %>
+                    </h1>
 
                     <hr>
-
 
                     <p class="listing-description">
                         <%= listing.description %>
                     </p>
 
-
-                    <div class="listing-price">
-                        ₹ <%= listing.price.toLocaleString("en-IN") %>
-                        <span>/ night</span>
-                    </div>
-
-
                     <div class="listing-location mt-3">
-
                         <p>
                             <i class="fa-solid fa-location-dot"></i>
                             <%= listing.location %>,
                             <%= listing.country %>
                         </p>
-
                     </div>
-      
-<div class="mb-3">
-    <h5>Available dates (next 7 days)</h5>
-
-    <% if (availableRanges.length === 0) { %>
-        <p class="text-danger">No available dates in the next 7 days.</p>
-    <% } else { %>
-        <% availableRanges.forEach(range => { %>
-            <p class="text-success">
-                <i class="fa-regular fa-calendar"></i>
-                <%= range.from.toLocaleDateString("en-IN") %>
-                -
-                <%= range.to.toLocaleDateString("en-IN") %>
-            </p>
-        <% }) %>
-    <% } %>
-</div>
-
 
                     <!-- Owner Actions -->
                     <% if(currUser && listing.owner._id.equals(currUser._id)){ %>
@@ -98,21 +63,24 @@
                                 Edit Listing
                             </a>
 
-
                             <form
                                 method="POST"
                                 action="/listings/<%= listing._id %>?_method=DELETE"
                             >
-
                                 <button class="btn btn-danger action-btn">
-
                                     <i class="fa-solid fa-trash"></i>
                                     Delete
-
                                 </button>
-
                             </form>
-
+                        
+                            <form
+                                method="POST"
+                                action="/booking/<%= listing._id %>"
+                            >
+                                <button class="btn btn-success action-btn">
+                                   BOOK NOW
+                                </button>
+                            </form>
                         </div>
 
                     <% } %>
@@ -123,12 +91,153 @@
 
         </div>
     </div>
-     <a href="/bookings/<%= listing._id %>" class="btn btn-danger">
-    Book Now
-</a>
+
+
+    <!-- ================================= -->
+    <!-- HOTEL DETAILS -->
+    <!-- ================================= -->
+
+    <% if (listing.propertyType === "hotel") { %>
+
+        <div class="property-details mt-5">
+
+            <h2>Hotel Details</h2>
+
+            <% if (typeof hotel !== "undefined" && hotel) { %>
+
+                <div class="hotel-info">
+
+                    <p>
+                        <strong>Check-in:</strong>
+                        <%= hotel.checkInTime %>
+                    </p>
+
+                    <p>
+                        <strong>Check-out:</strong>
+                        <%= hotel.checkOutTime %>
+                    </p>
+
+                    <h4>Hotel Facilities</h4>
+
+                    <ul>
+                        <% for (let facility of hotel.facilities) { %>
+                            <li><%= facility %></li>
+                        <% } %>
+                    </ul>
+
+                </div>
+
+            <% } %>
+
+
+            <!-- Room Categories -->
+
+            <h3 class="mt-4">Available Room Categories</h3>
+
+            <% if (typeof roomCategories !== "undefined" && roomCategories.length > 0) { %>
+
+                <% for (let category of roomCategories) { %>
+
+                    <div class="room-category-card mb-3">
+
+                        <h4>
+                            <%= category.name %>
+                        </h4>
+
+                        <p>
+                            <strong>Capacity:</strong>
+                            <%= category.capacity %> guests
+                        </p>
+
+                        <p>
+                            <strong>Total Rooms:</strong>
+                            <%= category.totalRooms %>
+                        </p>
+
+                        <p>
+                            <strong>Price:</strong>
+                            ₹ <%= category.pricePerNight.toLocaleString("en-IN") %>
+                            / night
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+            <% } else { %>
+
+                <p>Room categories are not available yet.</p>
+
+            <% } %>
+
+        </div>
+
+
+    <!-- ================================= -->
+    <!-- VILLA DETAILS -->
+    <!-- ================================= -->
+
+    <% } else if (listing.propertyType === "villa") { %>
+
+        <div class="property-details mt-5">
+
+            <h2>Villa Details</h2>
+
+            <% if (typeof villa !== "undefined" && villa) { %>
+
+                <div class="villa-info">
+
+                    <p>
+                        <strong>Maximum Guest Capacity:</strong>
+                        <%= villa.maxGuestCapacity %>
+                    </p>
+
+                    <p>
+                        <strong>Bedrooms:</strong>
+                        <%= villa.bedrooms %>
+                    </p>
+
+                    <p>
+                        <strong>Bathrooms:</strong>
+                        <%= villa.bathrooms %>
+                    </p>
+
+                    <p>
+                        <strong>Price:</strong>
+                        ₹ <%= villa.pricePerNight.toLocaleString("en-IN") %>
+                        / night
+                    </p>
+
+                    <p>
+                        <strong>Check-in:</strong>
+                        <%= villa.checkInTime %>
+                    </p>
+
+                    <p>
+                        <strong>Check-out:</strong>
+                        <%= villa.checkOutTime %>
+                    </p>
+
+                    <h4>Villa Facilities</h4>
+
+                    <ul>
+                        <% for (let facility of villa.facilities) { %>
+                            <li><%= facility %></li>
+                        <% } %>
+                    </ul>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+    <% } %>
+
+
     <!-- Review Form -->
 
-    <% if(currUser) {%>
+    <% if(currUser) { %>
 
         <div class="review-section">
 
@@ -140,9 +249,8 @@
                     Share your experience with other travelers.
                 </p>
 
-
                 <form
-                    action="/listings/<%= listing.id %>/reviews"
+                    action="/listings/<%= listing._id %>/reviews"
                     method="post"
                     novalidate
                     class="needs-validation"
@@ -151,7 +259,6 @@
                     <label for="rating" class="form-label fw-semibold">
                         Your Rating
                     </label>
-
 
                     <fieldset class="starability-slot">
 
@@ -167,7 +274,6 @@
                             aria-label="No rating."
                         />
 
-
                         <input
                             type="radio"
                             id="second-rate1"
@@ -178,7 +284,6 @@
                         <label for="second-rate1" title="Terrible">
                             1 star
                         </label>
-
 
                         <input
                             type="radio"
@@ -191,7 +296,6 @@
                             2 stars
                         </label>
 
-
                         <input
                             type="radio"
                             id="second-rate3"
@@ -203,7 +307,6 @@
                             3 stars
                         </label>
 
-
                         <input
                             type="radio"
                             id="second-rate4"
@@ -214,7 +317,6 @@
                         <label for="second-rate4" title="Very good">
                             4 stars
                         </label>
-
 
                         <input
                             type="radio"
@@ -241,7 +343,6 @@
                             Your Comment
                         </label>
 
-
                         <textarea
                             name="review[comment]"
                             id="comment"
@@ -251,13 +352,11 @@
                             required
                         ></textarea>
 
-
                         <div class="invalid-feedback">
                             Please add a comment for your review.
                         </div>
 
                     </div>
-
 
                     <button class="btn btn-dark review-submit-btn">
 
@@ -275,16 +374,13 @@
     <% } %>
 
 
-
     <!-- Reviews -->
 
     <div class="reviews-container">
 
         <div class="reviews-heading">
 
-            <h2>
-                Reviews
-            </h2>
+            <h2>Reviews</h2>
 
             <span>
                 <%= listing.reviews.length %>
@@ -292,7 +388,6 @@
             </span>
 
         </div>
-
 
         <div class="row g-4">
 
@@ -305,11 +400,8 @@
                         <div class="review-card-header">
 
                             <div class="review-user-icon">
-
                                 <i class="fa-solid fa-user"></i>
-
                             </div>
-
 
                             <div>
 
@@ -326,13 +418,9 @@
 
                         </div>
 
-
                         <p class="review-comment">
-
                             <%= review.comment %>
-
                         </p>
-
 
                         <!-- Delete Review -->
 
@@ -344,10 +432,8 @@
                             >
 
                                 <button class="btn btn-outline-danger btn-sm">
-
                                     <i class="fa-solid fa-trash"></i>
                                     Delete Review
-
                                 </button>
 
                             </form>
@@ -361,7 +447,6 @@
             <% } %>
 
         </div>
-
 
         <% if(listing.reviews.length === 0){ %>
 
