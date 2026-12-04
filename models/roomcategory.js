@@ -35,6 +35,7 @@ const roomCategorySchema = new mongoose.Schema({
     }
 });
 
-const RoomCategory = mongoose.model("RoomCategory", roomCategorySchema);
+const RoomCategory = mongoose.models.RoomCategory ||
+    mongoose.model("RoomCategory", roomCategorySchema);
 
 module.exports = RoomCategory;

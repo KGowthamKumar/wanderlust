@@ -26,7 +26,6 @@ mongoose.connect(dbUrl)
 const Listing = require("./models/listing.js");
 const Review = require("./models/review");
 const User = require("./models/User.js");
-const bookingRoutes=require("./routes/bookingRoutes.js");
 const ejsMate = require("ejs-mate");
 const methodOverride = require("method-override");
 const session = require("express-session");
@@ -42,7 +41,7 @@ const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/reviews.js");
 const userRouter = require("./routes/user.js");
 const searchRouter = require("./routes/searchRouter.js");
-
+const bookingRouter=require("./routes/bookingroute.js");
 // NEW: Booking router
 
 
@@ -56,6 +55,7 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 app.engine("ejs", ejsMate);
 
@@ -92,7 +92,6 @@ app.use(flash());
 // Passport
 app.use(passport.initialize());
 app.use(passport.session());
-app.use("/booking", bookingRoutes);
 passport.use(new LocalStrategy(User.authenticate()));
 
 passport.serializeUser(User.serializeUser());
@@ -112,7 +111,7 @@ app.use("/", userRouter);
 app.get("/", (req, res) => {
     res.redirect("/listings");
 });
-
+app.use("/booking",bookingRouter);
 app.get("/wonderlust", (req, res) => {
     res.render("user.ejs");
 });
@@ -130,8 +129,6 @@ app.get("/search", async (req, res) => {
 // Listings router
 app.use("/listings", listingsRouter);
 
-// NEW: Booking router
-// app.use("/booking", bookingsRouter);
 
 // Wishlist
 app.post("/listings/:id/wishlist", isLoggedin, async (req, res) => {

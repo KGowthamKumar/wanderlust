@@ -1,3 +1,10 @@
+
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
+
+const cancellationPolicySchema = require("./cancellationPolicySchema");
+const roomAllocationSchema = require("./roomAllocationSchema");
+
 const bookingItemSchema = new Schema({
     listing: {
         type: Schema.Types.ObjectId,
@@ -76,3 +83,5 @@ const bookingItemSchema = new Schema({
         default: "held"
     }
 });
+
+module.exports = bookingItemSchema;

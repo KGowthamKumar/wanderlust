@@ -1,3 +1,9 @@
+
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
+
+const bookingItemSchema = require("./bookingItem");
+
 const bookingSchema = new Schema({
     user: {
         type: Schema.Types.ObjectId,
@@ -51,6 +57,7 @@ const bookingSchema = new Schema({
 
 }, { timestamps: true });
 
-const Booking = mongoose.model("Booking", bookingSchema);
+const Booking = mongoose.models.Booking ||
+    mongoose.model("Booking", bookingSchema);
 
 module.exports = Booking;

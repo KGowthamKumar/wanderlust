@@ -1,0 +1,334 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="mb-4">My Bookings</h2>
+
+    <% if (bookings.length === 0) { %>
+
+        <div class="alert alert-info">
+            You haven't made any bookings yet.
+        </div>
+
+        <a href="/listings" class="btn btn-primary">
+            Explore Properties
+        </a>
+
+    <% } else { %>
+
+        <% bookings.forEach(booking => { %>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Booking Details</h5>
+
+                        <span class="badge bg-secondary">
+                            <%= booking.bookingStatus.replaceAll("_", " ") %>
+                        </span>
+                    </div>
+
+                    <p>
+                        <strong>Booking ID:</strong>
+                        <%= booking._id %>
+                    </p>
+
+                    <% booking.items.forEach(item => { %>
+
+                        <hr>
+
+                        <h5><%= item.listingName %></h5>
+
+                        <p class="text-muted">
+                            <%= item.location %>
+                        </p>
+
+                        <p>
+                            <strong>Property Type:</strong>
+                            <%= item.propertyType %>
+                        </p>
+
+                        <p>
+                            <strong>Check-in:</strong>
+                            <%= new Date(item.checkIn).toLocaleDateString("en-IN") %>
+                        </p>
+
+                        <p>
+                            <strong>Check-out:</strong>
+                            <%= new Date(item.checkOut).toLocaleDateString("en-IN") %>
+                        </p>
+
+                        <p>
+                            <strong>Guests:</strong>
+                            <%= item.guests %>
+                        </p>
+
+                        <% if (item.roomAllocation) { %>
+                            <p>
+                                <strong>Room Category:</strong>
+                                <%= item.roomAllocation.categoryName %>
+                            </p>
+
+                            <p>
+                                <strong>Number of Rooms:</strong>
+                                <%= item.roomAllocation.quantity %>
+                            </p>
+                        <% } %>
+
+                        <p>
+                            <strong>Item Status:</strong>
+                            <%= item.status %>
+                        </p>
+
+                        <% if (item.status === "confirmed") { %>
+
+                            <form
+                                action="/booking/<%= booking._id %>/cancel/<%= item._id %>"
+                                method="POST"
+                            >
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Cancel Booking
+                                </button>
+                            </form>
+
+                        <% } %>
+
+                    <% }) %>
+
+                    <hr>
+
+                    <h5>
+                        Total Amount: ₹<%= booking.totalAmount %>
+                    </h5>
+
+                    <p>
+                        <strong>Payment Status:</strong>
+                        <%= booking.paymentStatus %>
+                    </p>
+
+                    <!-- TEMPORARY DEBUG INFORMATION -->
+                    <div class="alert alert-info">
+                        <strong>Debug Information</strong>
+                        <p>Booking status: <%= booking.bookingStatus %></p>
+                        <p>Payment status: <%= booking.paymentStatus %></p>
+                        <p>Expiry: <%= booking.expiresAt %></p>
+                        <p>Current time: <%= new Date() %></p>
+                    </div>
+
+                    <% if (
+                        booking.bookingStatus === "pending_payment" &&
+                        booking.paymentStatus === "pending" &&
+                        booking.expiresAt &&
+                        new Date(booking.expiresAt) > new Date()
+                    ) { %>
+
+                        <p class="text-warning">
+                            Your booking is waiting for payment.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="btn btn-success pay-now-btn"
+                            data-booking-id="<%= booking._id %>"
+                        >
+                            Pay Now ₹<%= booking.totalAmount %>
+                        </button>
+
+                        <p class="text-muted mt-2">
+                            Complete payment before your 10-minute booking hold expires.
+                        </p>
+
+                    <% } else if (booking.paymentStatus === "paid") { %>
+
+                        <p class="text-success">
+                            Payment completed successfully!
+                        </p>
+
+                    <% } else if (
+                        booking.bookingStatus === "expired" ||
+                        (booking.expiresAt && new Date(booking.expiresAt) <= new Date())
+                    ) { %>
+
+                        <p class="text-danger">
+                            This booking has expired.
+                        </p>
+
+                    <% } %>
+
+                </div>
+            </div>
+
+        <% }) %>
+
+    <% } %>
+
+</div>
+
+
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+
+document.querySelectorAll(".pay-now-btn").forEach(button => {
+
+    button.addEventListener("click", async function () {
+
+        const bookingId = this.dataset.bookingId;
+        const payButton = this;
+
+        payButton.disabled = true;
+        payButton.innerText = "Processing...";
+
+        try {
+
+            // STEP 1: Create Razorpay order
+            const orderResponse = await fetch(
+                `/booking/${bookingId}/pay`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin"
+                }
+            );
+
+            const orderData = await orderResponse.json();
+
+            if (!orderResponse.ok || !orderData.success) {
+                throw new Error(
+                    orderData.message || "Unable to create payment order"
+                );
+            }
+
+            // STEP 2: Razorpay Checkout options
+            const options = {
+
+                key: orderData.key,
+                amount: orderData.amount,
+                currency: orderData.currency,
+                name: "Wanderlust",
+                description: "Property Booking Payment",
+                order_id: orderData.orderId,
+
+                // STEP 3: Successful payment handler
+                handler: async function (response) {
+
+                    try {
+
+                        const verifyResponse = await fetch(
+                            "/booking/verify-payment",
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                credentials: "same-origin",
+                                body: JSON.stringify(response)
+                            }
+                        );
+
+                        const verifyData = await verifyResponse.json();
+
+                        if (!verifyResponse.ok || !verifyData.success) {
+                            throw new Error(
+                                verifyData.message || "Payment verification failed"
+                            );
+                        }
+
+                        alert("Payment successful! Your booking is confirmed.");
+
+                        window.location.href = "/booking/mybookings";
+
+                    } catch (error) {
+
+                        alert(error.message);
+
+                        payButton.disabled = false;
+                        payButton.innerText = "Retry Payment";
+
+                    }
+
+                },
+
+                // STEP 4: Checkout closed
+                modal: {
+                    ondismiss: function () {
+                        payButton.disabled = false;
+                        payButton.innerText = "Pay Now";
+                    }
+                },
+
+                theme: {
+                    color: "#198754"
+                }
+
+            };
+
+            const razorpayCheckout = new Razorpay(options);
+
+            // STEP 5: Handle failed payment
+            razorpayCheckout.on("payment.failed", async function (response) {
+
+                const failureData = {
+                    razorpay_order_id: response.error.metadata?.order_id,
+                    razorpay_payment_id: response.error.metadata?.payment_id
+                };
+
+                try {
+
+                    const failureResponse = await fetch(
+                        "/booking/payment-failed",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            credentials: "same-origin",
+                            body: JSON.stringify(failureData)
+                        }
+                    );
+
+                    const failureResult = await failureResponse.json();
+
+                    console.log("Failure result:", failureResult);
+
+                } catch (error) {
+
+                    console.error(
+                        "Could not record payment failure:",
+                        error
+                    );
+
+                }
+
+                alert(
+                    response.error.description ||
+                    "Payment failed. Please try again."
+                );
+
+                payButton.disabled = false;
+                payButton.innerText = "Retry Payment";
+
+            });
+
+            // STEP 6: Open checkout
+            razorpayCheckout.open();
+
+        } catch (error) {
+
+            alert(error.message);
+
+            payButton.disabled = false;
+            payButton.innerText = "Pay Now";
+
+        }
+
+    });
+
+});
+
+</script>

@@ -1,3 +1,5 @@
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 const roomAllocationSchema = new Schema({
     roomCategory: {
         type: Schema.Types.ObjectId,
@@ -21,3 +23,4 @@ const roomAllocationSchema = new Schema({
         required: true
     }
 }, { _id: false });
+module.exports = roomAllocationSchema;

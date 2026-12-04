@@ -1,3 +1,5 @@
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 const cancellationPolicySchema = new Schema({
     policyType: {
         type: String,
@@ -11,3 +13,4 @@ const cancellationPolicySchema = new Schema({
         required: true
     }
 }, { _id: false });
+module.exports = cancellationPolicySchema;

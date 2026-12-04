@@ -3,8 +3,7 @@ const Villa = require("../models/villa");
 const RoomCategory = require("../models/roomcategory");
 const getPriceByListingId = require("../utils/priceUtil");
 const Hotel = require("../models/hotel");
-// const Booking = require("../models/booking.js");
-// Home Page
+const Booking = require("../models/bookingSchema");
 module.exports.index = (req, res) => {
     res.render("home.ejs");
 };
@@ -40,6 +39,8 @@ module.exports.createListing = async(req, res) => {
 };
 
 // Show Single Listing
+
+// Show Single Listing
 module.exports.showListing = async (req, res) => {
     try {
         let { id } = req.params;
@@ -61,6 +62,21 @@ module.exports.showListing = async (req, res) => {
         let hotel = null;
         let villa = null;
         let roomCategories = [];
+        let availabilityDates = [];
+        let roomAvailability = [];
+
+        // Generate next 7 calendar dates
+        const today = new Date();
+
+        for (let i = 0; i < 7; i++) {
+            const date = new Date(Date.UTC(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate() + i
+            ));
+
+            availabilityDates.push(date);
+        }
 
         if (listing.propertyType === "hotel") {
 
@@ -69,9 +85,80 @@ module.exports.showListing = async (req, res) => {
             });
 
             if (hotel) {
+
                 roomCategories = await RoomCategory.find({
                     hotel: hotel._id
                 });
+
+                // Fetch confirmed bookings and pending holds
+                const bookings = await Booking.find({
+                    "items.listing": listing._id,
+                    bookingStatus: {
+                        $in: ["confirmed", "pending_payment"]
+                    },
+                    paymentStatus: {
+                        $in: ["paid", "pending"]
+                    }
+                });
+
+                // Calculate availability category by category
+                for (const category of roomCategories) {
+
+                    let dailyAvailability = [];
+
+                    for (const date of availabilityDates) {
+
+                        let occupiedRooms = 0;
+
+                        bookings.forEach(booking => {
+
+                            const isConfirmed =
+                                booking.bookingStatus === "confirmed";
+
+                            const isActiveHold =
+                                booking.bookingStatus === "pending_payment" &&
+                                booking.paymentStatus === "pending" &&
+                                booking.expiresAt > new Date();
+
+                            if (!isConfirmed && !isActiveHold) return;
+
+                            booking.items.forEach(item => {
+
+                                if (
+                                    item.listing.toString() === listing._id.toString() &&
+                                    item.roomAllocation &&
+                                    item.roomAllocation.roomCategory.toString() === category._id.toString() &&
+                                    (
+                                        item.status === "confirmed" ||
+                                        (item.status === "held" && isActiveHold)
+                                    )
+                                ) {
+
+                                    // Checkout date is excluded
+                                    if (
+                                        date >= item.checkIn &&
+                                        date < item.checkOut
+                                    ) {
+                                        occupiedRooms += item.roomAllocation.quantity;
+                                    }
+                                }
+                            });
+                        });
+
+                        dailyAvailability.push({
+                            date,
+                            availableRooms: Math.max(
+                                0,
+                                category.totalRooms - occupiedRooms
+                            )
+                        });
+                    }
+
+                    roomAvailability.push({
+                        category,
+                        dates: dailyAvailability
+                    });
+                }
             }
 
         } else if (listing.propertyType === "villa") {
@@ -85,7 +172,9 @@ module.exports.showListing = async (req, res) => {
             listing,
             hotel,
             villa,
-            roomCategories
+            roomCategories,
+            availabilityDates,
+            roomAvailability
         });
 
     } catch (err) {
@@ -219,11 +308,15 @@ module.exports.updateListing = async (req, res) => {
         { ...req.body.listing },
         { new: true, runValidators: true }
     );
+      if (!listing) {
+        req.flash("error", "Listing does not exist");
+        return res.redirect("/listings");
+    }
    if( typeof req.file !=="undefined"){
           let url = req.file.path;
         let filename = req.file.filename;
     listing.image={url,filename};
-    listing.save();
+   await  listing.save();
    }
     if (!listing) {
         req.flash("error", "Listing does not exist");
@@ -236,14 +329,28 @@ module.exports.updateListing = async (req, res) => {
 
 // Delete Listing
 module.exports.deleteListing = async (req, res) => {
-    let { id } = req.params;
+    const { id } = req.params;
 
-    let deletedListing = await Listing.findByIdAndDelete(id);
+    const listing = await Listing.findById(id);
 
-    if (!deletedListing) {
+    if (!listing) {
         req.flash("error", "Listing does not exist");
         return res.redirect("/listings");
     }
+
+    if (listing.propertyType === "hotel") {
+        const hotel = await Hotel.findOne({ listing: id });
+
+        if (hotel) {
+            await RoomCategory.deleteMany({ hotel: hotel._id });
+            await Hotel.findByIdAndDelete(hotel._id);
+        }
+    } 
+    else if (listing.propertyType === "villa") {
+        await Villa.findOneAndDelete({ listing: id });
+    }
+
+    await Listing.findByIdAndDelete(id);
 
     req.flash("success", "Listing deleted successfully");
     res.redirect("/listings/allListings");
